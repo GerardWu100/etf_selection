@@ -34,8 +34,9 @@ The selection and allocation workflow is notebook-first; see
 
 - Python >=3.13
 - A ClickHouse server reachable with the credentials in `.env` (template in
-  `.env.example`): `CLICKHOUSE_HOST`, `CLICKHOUSE_PORT`, `CLICKHOUSE_USER`,
-  `CLICKHOUSE_PASSWORD`, `CLICKHOUSE_SECURE`, `CLICKHOUSE_VERIFY`.
+  `.env.example`): `CLICKHOUSE_HOST`, `CLICKHOUSE_USER`,
+  `CLICKHOUSE_PASSWORD`. The port and HTTPS follow from the host
+  (`src/data_pipeline/clickhouse_client.py`).
 - ClickHouse table `firstrate.etfs` with minute bars: `symbol`, `ts`
   (`DateTime64`, America/New_York), `open`, `high`, `low`, `close`, `volume`.
   The feature-engineering track can also

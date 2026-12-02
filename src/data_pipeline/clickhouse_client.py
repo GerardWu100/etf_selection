@@ -10,6 +10,24 @@ import clickhouse_connect
 from data_pipeline.paths import ENV_PATH
 from dotenv import load_dotenv
 
+LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
+LOCAL_PORT = 50050  # HTTP port the ClickHouse server publishes on its own machine.
+DOCKER_PORT = 8123  # HTTP port inside a Docker network.
+REMOTE_PORT = 443  # HTTPS port of a remote server.
+
+
+def port_and_secure(host: str) -> tuple[int, bool]:
+    """Return the HTTP port, and whether to use HTTPS, for one server host.
+
+    A loopback host and a Docker service (a name without a dot) use plain HTTP.
+    Any other host uses HTTPS with its certificate checked.
+    """
+    if host in LOOPBACK_HOSTS:
+        return LOCAL_PORT, False
+    if "." not in host and ":" not in host:
+        return DOCKER_PORT, False
+    return REMOTE_PORT, True
+
 
 def build_client() -> clickhouse_connect.driver.Client:
     """
@@ -25,11 +43,9 @@ def build_client() -> clickhouse_connect.driver.Client:
     load_dotenv(ENV_PATH)
 
     host = os.environ["CLICKHOUSE_HOST"]
-    port = int(os.environ["CLICKHOUSE_PORT"])
+    port, secure = port_and_secure(host)
     user = os.environ["CLICKHOUSE_USER"]
     password = os.environ["CLICKHOUSE_PASSWORD"]
-    secure = os.environ.get("CLICKHOUSE_SECURE", "false").lower() == "true"
-    verify = os.environ.get("CLICKHOUSE_VERIFY", "false").lower() == "true"
 
     return clickhouse_connect.get_client(
         host=host,
@@ -37,5 +53,5 @@ def build_client() -> clickhouse_connect.driver.Client:
         username=user,
         password=password,
         secure=secure,
-        verify=verify,
+        verify=True,
     )
